@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="AirtimeVending.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/AirtimeVending.Api/AirtimeVending.Api.csproj" />
+  </Folder>
 </Solution>
