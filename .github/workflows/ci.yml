@@ -1,0 +1,36 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Packages.props
+      - name: Restore
+        run: dotnet restore AirtimeVending.slnx
+      - name: Check formatting
+        run: dotnet format AirtimeVending.slnx --no-restore --verify-no-changes
+      - name: Build
+        run: dotnet build AirtimeVending.slnx --configuration Release --no-restore
+      - name: Test
+        run: dotnet test AirtimeVending.slnx --configuration Release --no-build --logger "console;verbosity=minimal" --collect:"XPlat Code Coverage"
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
