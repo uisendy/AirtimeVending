@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/AirtimeVending.Api/AirtimeVending.Api.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AirtimeVending.Tests/AirtimeVending.Tests.csproj" />
+  </Folder>
 </Solution>
