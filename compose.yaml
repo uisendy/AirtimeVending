@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-airtime_vending}
+      POSTGRES_USER: ${POSTGRES_USER:-airtime}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-airtime} -d ${POSTGRES_DB:-airtime_vending}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - airtime-postgres:/var/lib/postgresql/data
+    networks:
+      - airtime
+
+  operator-simulator:
+    image: node:24-alpine
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    volumes:
+      - ./tools/dev-operator-simulator/server.mjs:/app/server.mjs:ro
+    environment:
+      PORT: 8081
+    expose:
+      - "8081"
+    networks:
+      - airtime
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-airtime_vending};Username=${POSTGRES_USER:-airtime};Password=${POSTGRES_PASSWORD:-local-development-password}
+      ApiKey__Value: ${AIRTIME_API_KEY:-local-development-api-key}
+      Database__AutoMigrate: "true"
+      Operator__BaseUrl: ${OPERATOR_BASE_URL:-http://operator-simulator:8081}
+      Operator__TimeoutSeconds: ${OPERATOR_TIMEOUT_SECONDS:-2}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      operator-simulator:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    networks:
+      - airtime
+
+volumes:
+  airtime-postgres:
+
+networks:
+  airtime:
+    driver: bridge

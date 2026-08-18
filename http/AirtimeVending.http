@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:8080
+@apiKey = local-development-api-key
+
+### Successful vend
+POST {{baseUrl}}/api/v1/vends
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "clientReference": "DEMO-0001",
+  "msisdn": "08031234567",
+  "network": "MTN",
+  "amountMinor": 100000
+}
+
+### Replay the same request - must not vend twice
+POST {{baseUrl}}/api/v1/vends
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "clientReference": "DEMO-0001",
+  "msisdn": "08031234567",
+  "network": "MTN",
+  "amountMinor": 100000
+}
+
+### Timeout after simulator-side commit -> ReconciliationRequired
+POST {{baseUrl}}/api/v1/vends
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "clientReference": "DEMO-TIMEOUT-1",
+  "msisdn": "08031232222",
+  "network": "MTN",
+  "amountMinor": 100000
+}
+
+### Read a vend
+GET {{baseUrl}}/api/v1/vends/DEMO-0001
+X-API-Key: {{apiKey}}
